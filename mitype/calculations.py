@@ -27,15 +27,15 @@ def first_index_at_which_strings_differ(string1, string2):
     return length
 
 
-def number_of_lines_to_fit_text_in_window(string, window_width):
-    """Count number of lines required for displaying text.
+def number_of_lines_to_fit_paragrah_in_window(string, window_width):
+    """Count number of lines required for displaying paragrah.
 
     Args:
-        string (str): String containing sample text.
+        string (str): String containing sample paragrah.
         window_width (int): Width of terminal.
 
     Returns:
-        int: The number of lines required to display sample text
+        int: The number of lines required to display sample paragrah
     """
     return int(math.ceil(len(string) / window_width))
 
@@ -73,7 +73,7 @@ def word_wrap(text, width):
     # When you do, append those many spaces after the single space.
     for line in range(
         1,
-        number_of_lines_to_fit_text_in_window(text, width) + 1,
+        number_of_lines_to_fit_paragrah_in_window(text, width) + 1,
     ):
         # Current line fits in the window
         if line * width >= len(text):
