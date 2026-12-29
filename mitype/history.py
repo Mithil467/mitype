@@ -2,6 +2,7 @@
 
 import csv
 import os
+import sys
 import time
 from datetime import date
 
@@ -14,9 +15,22 @@ def history_file_absolute_path():
     Returns:
         str: The path of history file.
     """
-    history_filename = ".mitype_history.csv"
+    legacy_path = os.path.join(os.path.expanduser("~"), ".mitype_history.csv")
 
-    return os.path.join(os.path.expanduser("~"), history_filename)
+    if not sys.platform.startswith("linux"):
+        return legacy_path
+
+    xdg_data_home = os.environ.get("XDG_DATA_HOME")
+    if not xdg_data_home or not os.path.isabs(xdg_data_home):
+        # The XDG specification says relative paths must be ignored.
+        xdg_data_home = os.path.join(os.path.expanduser("~"), ".local", "share")
+    xdg_path = os.path.join(xdg_data_home, "mitype", "history.csv")
+
+    # Keep using an existing legacy history file so records are not lost;
+    # new installations get the XDG location.
+    if os.path.exists(xdg_path) or not os.path.exists(legacy_path):
+        return xdg_path
+    return legacy_path
 
 
 def get_history_records(number_of_records):
@@ -88,6 +102,7 @@ def save_history(text_id, current_speed_wpm, accuracy):
 
     file_exists = os.path.isfile(history_path)
 
+    os.makedirs(os.path.dirname(history_path), exist_ok=True)
     with open(history_path, mode="a", newline="", encoding="utf-8") as history:
         csv_history = csv.writer(history)
 
